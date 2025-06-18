@@ -14,6 +14,7 @@ This project provides an end-to-end solution for face mask detection, including 
 - **Web Interface**: Interactive Streamlit app for easy testing
 - **Real-time Inference**: Optimized for fast predictions
 - **Comprehensive Metrics**: Accuracy, Precision, Recall tracking
+- **UV Package Manager**: Modern Python package management with fast dependency resolution
 
 ## Technical Stack
 
@@ -22,49 +23,86 @@ This project provides an end-to-end solution for face mask detection, including 
 - **Web App**: Streamlit
 - **Image Processing**: OpenCV, Pillow
 - **Data Science**: NumPy, scikit-learn
-- **Python**: 3.8+
+- **Package Manager**: UV (ultrafast Python package installer)
+- **Python**: 3.13+
 
 ## Project Structure
 
 ```
 face_mask_detection_system/
-├── model_architecture.py # Neural network definitions
-├── data_utils.py # Data preprocessing utilities
-├── train.py # Training script
-├── convert_to_tflite.py # Model conversion to TFLite
-├── app.py # Streamlit web application
-├── requirements.txt # Python dependencies
-├── README.md # Documentation
+├── model_architecture.py       # Neural network definitions
+├── data_utils.py               # Data preprocessing utilities
+├── train.py                    # Training script
+├── convert_to_tflite.py        # Model conversion to TFLite
+├── app.py                      # Streamlit web application
+├── verify_setup.py             # Setup verification script
+├── pyproject.toml              # UV project configuration
+├── uv.lock                     # Dependency lock file
+├── requirements.txt            # Python dependencies
+├── README.md                   # Documentation
+├── SETUP_COMPLETE.md           # Quick start guide
+├── .venv/                      # Virtual environment (managed by UV)
 ├── data/
-│ └── face_mask_dataset/ # Training data
-│ ├── with_mask/
-│ └── without_mask/
-└── models/ # Saved models
- ├── best_mask_detector.h5
- └── mask_detector_quantized.tflite
+│   └── face_mask_dataset/      # Training data
+│       ├── with_mask/
+│       └── without_mask/
+└── models/                     # Saved models
+    ├── best_mask_detector.h5
+    └── mask_detector_quantized.tflite
 ```
 
 ## Installation
 
 ### Prerequisites
 
-- Python 3.8 or higher
-- pip package manager
+- Python 3.13 or higher
+- UV package manager ([Install UV](https://github.com/astral-sh/uv))
 - (Optional) CUDA for GPU acceleration
 
-### Setup
+### Quick Setup with UV
 
 ```bash
 # Navigate to project directory
 cd face_mask_detection_system
 
+# Initialize UV project (already done)
+# uv init
+
+# Install dependencies (already configured in pyproject.toml)
+uv sync
+
+# Or add individual packages
+uv add tensorflow streamlit opencv-python-headless pillow numpy scikit-learn matplotlib
+```
+
+### Traditional Setup (pip)
+
+```bash
 # Create virtual environment
 python -m venv venv
-source venv/bin/activate # On Windows: venv\Scripts\activate
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
 pip install -r requirements.txt
 ```
+
+## Quick Start
+
+### Verify Setup
+
+```bash
+uv run python verify_setup.py
+```
+
+This will test all modules and confirm everything is working correctly.
+
+### Run Web Application (Using Pre-trained Model)
+
+```bash
+uv run streamlit run app.py
+```
+
+Open your browser to `http://localhost:8501` and upload face images for detection.
 
 ## Dataset Preparation
 
@@ -73,13 +111,13 @@ Organize your dataset in the following structure:
 ```
 data/face_mask_dataset/
 ├── with_mask/
-│ ├── img1.jpg
-│ ├── img2.jpg
-│ └── ...
+│   ├── img1.jpg
+│   ├── img2.jpg
+│   └── ...
 └── without_mask/
- ├── img1.jpg
- ├── img2.jpg
- └── ...
+    ├── img1.jpg
+    ├── img2.jpg
+    └── ...
 ```
 
 **Recommended Dataset**: [Face Mask Dataset on Kaggle](https://www.kaggle.com/datasets/omkargurav/face-mask-dataset)
@@ -91,13 +129,13 @@ data/face_mask_dataset/
 Train using default settings (Transfer Learning):
 
 ```bash
-python train.py --dataset data/face_mask_dataset
+uv run python train.py --dataset data/face_mask_dataset
 ```
 
 Train custom CNN:
 
 ```bash
-python train.py --dataset data/face_mask_dataset --model cnn --epochs 40
+uv run python train.py --dataset data/face_mask_dataset --model cnn --epochs 40
 ```
 
 **Training Arguments**:
@@ -112,13 +150,13 @@ python train.py --dataset data/face_mask_dataset --model cnn --epochs 40
 Convert trained model for deployment:
 
 ```bash
-python convert_to_tflite.py --input models/best_mask_detector.h5 --output models/mask_detector_quantized.tflite
+uv run python convert_to_tflite.py --input models/best_mask_detector.h5 --output models/mask_detector_quantized.tflite
 ```
 
 Test the converted model:
 
 ```bash
-python convert_to_tflite.py --input models/best_mask_detector.h5 --test
+uv run python convert_to_tflite.py --input models/best_mask_detector.h5 --test
 ```
 
 ### 3. Run Web Application
@@ -126,7 +164,7 @@ python convert_to_tflite.py --input models/best_mask_detector.h5 --test
 Launch the interactive web interface:
 
 ```bash
-streamlit run app.py
+uv run streamlit run app.py
 ```
 
 Open your browser to `http://localhost:8501` and upload face images for detection.
@@ -138,14 +176,14 @@ Open your browser to `http://localhost:8501` and upload face images for detectio
 - MaxPooling for spatial reduction
 - Dropout for regularization
 - Dense layers for classification
-- ~2M parameters
+- ~8.9M parameters
 
 ### Transfer Learning (MobileNetV2)
 - Pre-trained on ImageNet
 - Fine-tuned top 20 layers
 - Custom classification head
-- Data augmentation layer
-- ~2.5M parameters
+- Data augmentation layers
+- ~2.6M parameters
 - Better accuracy with less training data
 
 ## Performance
@@ -161,17 +199,17 @@ Typical performance metrics on validation set:
 ## Training Features
 
 - **Callbacks**:
- - ModelCheckpoint: Save best model based on validation accuracy
- - ReduceLROnPlateau: Adaptive learning rate
- - EarlyStopping: Prevent overfitting
- - TensorBoard: Training visualization
+  - ModelCheckpoint: Save best model based on validation accuracy
+  - ReduceLROnPlateau: Adaptive learning rate
+  - EarlyStopping: Prevent overfitting
+  - TensorBoard: Training visualization
 
 - **Data Augmentation**:
- - Random rotation
- - Horizontal flip
- - Zoom
- - Width/height shift
- - Brightness and contrast adjustment
+  - Random rotation
+  - Horizontal flip
+  - Zoom
+  - Width/height shift
+  - Brightness and contrast adjustment
 
 ## Deployment
 
@@ -221,13 +259,35 @@ interpreter.invoke()
 predictions = interpreter.get_tensor(output_details[0]['index'])
 ```
 
+## UV Commands Reference
+
+```bash
+# Run any script
+uv run python script.py
+
+# Add new dependency
+uv add package-name
+
+# Remove dependency
+uv remove package-name
+
+# Update all dependencies
+uv lock --upgrade
+
+# Sync environment with lock file
+uv sync
+
+# Run with specific Python version
+uv run --python 3.13 python script.py
+```
+
 ## Customization
 
 ### Change Input Size
 
 Edit `model_architecture.py` and `data_utils.py`:
 ```python
-input_shape = (224, 224, 3) # Instead of (128, 128, 3)
+input_shape = (224, 224, 3)  # Instead of (128, 128, 3)
 target_size = (224, 224)
 ```
 
@@ -242,8 +302,8 @@ class_names = ['with_mask', 'without_mask', 'incorrect_mask']
 
 In `model_architecture.py`, adjust layers:
 ```python
-layers.Conv2D(64, (3, 3), activation='relu') # Change filter count
-layers.Dense(512, activation='relu') # Change dense units
+layers.Conv2D(64, (3, 3), activation='relu')  # Change filter count
+layers.Dense(512, activation='relu')  # Change dense units
 ```
 
 ## Troubleshooting
@@ -271,6 +331,42 @@ layers.Dense(512, activation='relu') # Change dense units
 - Try without quantization first
 - Update TensorFlow version
 
+**Issue: UV not found**
+- Install UV: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- Or use pip: `pip install uv`
+
+## Development
+
+### Project Setup
+```bash
+# Clone repository
+git clone <repository-url>
+cd face_mask_detection_system
+
+# Setup with UV
+uv sync
+
+# Verify setup
+uv run python verify_setup.py
+```
+
+### Code Quality
+- Python files follow PEP 8 style guidelines
+- All functions include docstrings
+- Type hints used where applicable
+- Comprehensive error handling
+
+## Dependencies
+
+Core dependencies managed in `pyproject.toml`:
+- tensorflow >= 2.12.0
+- streamlit >= 1.25.0
+- opencv-python-headless >= 4.8.0
+- pillow >= 9.5.0
+- numpy >= 1.24.0
+- scikit-learn >= 1.3.0
+- matplotlib >= 3.7.0
+
 ## License
 
 This project is provided for educational and research purposes.
@@ -281,11 +377,26 @@ This project is provided for educational and research purposes.
 - TensorFlow and Keras teams
 - MobileNetV2 architecture
 - Streamlit framework
+- UV package manager by Astral
 
 ## Future Enhancements
 
-- Real-time video detection
-- Multi-face detection
-- Mask type classification
-- Mobile app deployment
+- Real-time video detection with webcam support
+- Multi-face detection and tracking
+- Mask type classification (surgical, N95, cloth)
+- Mobile app deployment (React Native)
 - REST API for integration
+- Docker containerization
+- CI/CD pipeline setup
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## Contact
+
+For questions or feedback, please open an issue on the repository.
+
+---
+
+Made with ❤️ for public health and safety
